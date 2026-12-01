@@ -127,6 +127,8 @@ odoo_login({
 | `odoo_get_project_stages` | Lista IDs y nombres exactos de todas las etapas del proyecto |
 | `odoo_add_ticket_note` | Previsualiza o publica una nota interna redactada con confirmación |
 | `odoo_get_my_board` | Tablero personal agrupado por etapas reales de Odoo |
+| `odoo_get_ticket_form_options` | Lista etapas, etiquetas, categorías, prioridades y propiedades válidas para crear un ticket |
+| `odoo_create_ticket` | Previsualiza o crea un ticket (project.task) con etapa, etiquetas, prioridad, horas, asignados y propiedades |
 | `odoo_get_gitlab_status` | Verifica ramas y referencias de MR directamente en GitLab |
 | `odoo_update_task` | Edita asignados, descripción y estado/etapa de una tarea |
 | `odoo_get_task_gitlab_branches` | Ramas GitLab vinculadas a una tarea |
@@ -217,6 +219,45 @@ odoo_update_task({
 ```
 
 También podés usar `stage_id` o `stage_name` en vez de `state`.
+
+#### Crear un ticket
+```
+odoo_get_ticket_form_options({ project_id: 7, include_users: true, user_query: "Ivan" })
+```
+Devuelve etapas, etiquetas, categorías, prioridades, usuarios y las propiedades
+válidas (`modulo`, `milestone_category`, `origen`, `causa_bug`, `estados`) con sus
+hashes. El MCP traduce etiquetas legibles a los valores internos de Odoo.
+
+```
+odoo_create_ticket({
+  project_id: 7,
+  name: "Exigir control de organización en getX",
+  description: "Detalle en HTML o texto plano",
+  tag_ids: [29],
+  priority: 2,
+  category: "development",
+  allocated_hours: 3,
+  assign_to_me: true,
+  modulo: "support",
+  milestone_category: "Security & Hardening",
+  origen: "DEV / Interno",
+  causa_bug: "Nuevo",
+  confirm: true
+})
+```
+
+Sin `confirm: true` la herramienta solo devuelve un preview resuelto y no escribe
+en Odoo. También acepta secciones estructuradas (`context`, `problem`, `scope_in`,
+`scope_out`, `acceptance_criteria`, `references`) en vez de `description`, y
+`initial_note` para dejar una nota interna en el chatter.
+
+En `prj_hubeet` (id 7) el estándar exige etiqueta, `modulo`, `milestone_category`,
+`origen` y `causa_bug`; si la etiqueta es `Feature` o `Change request`,
+`origen` y `causa_bug` se asumen `Nuevo`. La etapa `to do - sprint` exige además
+`sprints`, asignado y `allocated_hours`. En otros proyectos usá `properties`
+con pares `{name, value}`. El ticket se crea sin asignados y la asignación se
+aplica en un `write` posterior, porque la validación de timesheet de Odoo
+(EVT-20261105-001) rechaza el asignado durante `create`.
 
 #### Ver ramas GitLab de una tarea
 ```

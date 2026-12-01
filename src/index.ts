@@ -18,6 +18,7 @@ import { createSessionTools } from "./tools/session.js";
 import { createTaskTools } from "./tools/tasks.js";
 import { createTicketContentTools } from "./tools/ticket-content.js";
 import { createTicketContextTools } from "./tools/ticket-context.js";
+import { createTicketCreationTools } from "./tools/ticket-creation.js";
 import { createTimesheetTools } from "./tools/timesheets.js";
 
 const client = createOdooClient();
@@ -32,6 +33,10 @@ const toolGroups = [
   createSessionTools(client),
   createProjectTools(dependencies),
   createTaskTools(dependencies),
+  createTicketCreationTools({
+    ...dependencies,
+    getSessionUrl: async () => (await client.getSession()).url ?? null,
+  }),
   createTicketContentTools(dependencies),
   createTicketContextTools(dependencies),
   createBoardTools(dependencies),
@@ -69,7 +74,7 @@ function createToolRegistry(groups: ToolGroup[]) {
 
 const registry = createToolRegistry(toolGroups);
 const server = new Server(
-  { name: "odoo-mcp", version: "2.1.0" },
+  { name: "odoo-mcp", version: "2.2.0" },
   { capabilities: { tools: {} } },
 );
 

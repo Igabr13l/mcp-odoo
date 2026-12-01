@@ -80,7 +80,7 @@ function canonicalStageName({
   return canonical;
 }
 
-async function resolveTaskStageId(
+export async function resolveTaskStageId(
   executeKw: <T = OdooRecord[]>(
     model: string,
     method: string,
